@@ -67,3 +67,111 @@ export function generarCodigo() {
   }
   return data;
 } */
+// Crear campaña por confirmar
+export async function crearCampaniaPorConfirmar({ nombre, descripcion, categoria, totalRequerido, moneda, fechaLimite, creador, imagenURL }) {
+  const { data, error } = await supabase
+    .from("campanias")
+    .insert([{
+      nombre,
+      descripcion,
+      categoria,
+      total_requerido: totalRequerido,
+      moneda,
+      fecha_creacion: new Date(),
+      fecha_limite: new Date(fechaLimite),
+      creador,
+      tipo: "por_confirmar",
+      imagen_url: imagenURL || null
+    }])
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// Confirmar campaña
+export async function confirmarCampania(id) {
+  const { data: campaniaPorConfirmar, error: fetchError } = await supabase
+    .from("campanias")
+    .select("*")
+    .eq("id", id)
+    .eq("tipo", "por_confirmar")
+    .single();
+
+  if (fetchError || !campaniaPorConfirmar) {
+    throw new Error("Campaña por confirmar no encontrada");
+  }
+
+  const { data: campaniaConfirmada, error: insertError } = await supabase
+    .from("campanias")
+    .insert([{
+      nombre: campaniaPorConfirmar.nombre,
+      descripcion: campaniaPorConfirmar.descripcion,
+      categoria: campaniaPorConfirmar.categoria,
+      total_requerido: campaniaPorConfirmar.total_requerido,
+      total_recaudado: 0,
+      moneda: campaniaPorConfirmar.moneda,
+      fecha_creacion: new Date(),
+      fecha_limite: campaniaPorConfirmar.fecha_limite,
+      creador: campaniaPorConfirmar.creador,
+      estado: "activa",
+      tipo: "confirmada",
+      imagen_url: campaniaPorConfirmar.imagen_url
+    }])
+    .select()
+    .single();
+
+  if (insertError) throw new Error(insertError.message);
+
+  await supabase.from("campanias").delete().eq("id", id);
+
+  return campaniaConfirmada;
+}
+
+// Obtener campañas (opcional filtrar por tipo)
+export async function obtenerCampanias(tipo = null) {
+  let query = supabase.from("campanias").select("*");
+  if (tipo) query = query.eq("tipo", tipo);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// Obtener una campaña por ID
+export async function obtenerCampaniaPorId(id) {
+  const { data, error } = await supabase
+    .from("campanias")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !data) throw new Error("Campaña no encontrada");
+  return data;
+}
+
+// Editar campaña
+export async function editarCampania(id, campos) {
+  const { data, error } = await supabase
+    .from("campanias")
+    .update(campos)
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// Eliminar campaña
+export async function eliminarCampania(id) {
+  const { data, error } = await supabase
+    .from("campanias")
+    .delete()
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+} 
