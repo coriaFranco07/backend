@@ -162,16 +162,3 @@ export async function editarCampania(id, campos) {
   if (error) throw new Error(error.message);
   return data;
 }
-
-// Eliminar campaña
-export async function eliminarCampania(id) {
-  const { data, error } = await supabase
-    .from("campanias")
-    .delete()
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error) throw new Error(error.message);
-  return data;
-} 

@@ -79,16 +79,6 @@ app.put("/campanias/:id", async (req, res) => {
   }
 });
 
-// Eliminar campaña
-app.delete("/campanias/:id", async (req, res) => {
-  try {
-    const eliminada = await eliminarCampania(parseInt(req.params.id));
-    res.json({ mensaje: "Campaña eliminada", campaña: eliminada });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
 //////////////////// Endpoints de reseñas //////////////////
 app.post("/resenas", async (req, res) => {
   try {
@@ -101,6 +91,16 @@ app.post("/resenas", async (req, res) => {
 
     const nuevaResena = await crearResena({ idCampania, usuario, comentario, rating });
     res.status(201).json({ mensaje: "Reseña creada con éxito", nuevaResena });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get("/resenas/:id", async (req, res) => {
+  try {
+    const idCampania = parseInt(req.params.id, 10);
+    const resenas = await obtenerResenasPorCampania(idCampania);
+    res.json(resenas);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
